@@ -60,7 +60,7 @@ v1からの主な変更点:
 │  └─────────┬──────────┘        │  タイムスタンプ)   │   │
 │            │ 位置のみ補完         └────────┬─────────┘   │
 │  ┌─────────▼──────────┐                 │             │
-│  │ MusicAppleScript    │                 ▼             │
+│  │ MusicAppleEvents    │                 ▼             │
 │  │ (通知発火時のみ)      │        ┌──────────────────┐   │
 │  └────────────────────┘        │ DiscordRPCClient │   │
 │  ┌────────────────────┐        │ ($TMPDIR/        │   │
@@ -88,15 +88,16 @@ v1からの主な変更点:
 
 - `DistributedNotificationCenter` の `com.apple.Music.playerInfo` を購読（完全イベント駆動）
 - userInfoから `Name` / `Artist` / `Album` / `Player State` / `Total Time`(ms) を取得
-- **通知には再生位置が含まれない** → 再生中の通知発火時のみ `MusicAppleScript.playerPosition()` で補完
-- 自アプリ起動時にMusicが既に再生中の場合は通知が来ないため、起動2秒後に1回だけAppleScriptで全状態を取得する
+- **通知には再生位置が含まれない** → 再生中の通知発火時のみ `MusicAppleEvents.playerPosition()` で補完
+- 自アプリ起動時にMusicが既に再生中の場合は通知が来ないため、起動2秒後に1回だけApple Eventで全状態を取得する
 - Music終了時は購読解除
 
-### 4.3 MusicAppleScript
+### 4.3 MusicAppleEvents
 
-- AppleScript呼び出しは「通知発火時の位置補完」と「初期状態取得」の2箇所のみ。定期実行なし
-- Apple Musicの取得にはMediaRemote私的フレームワークを使わない。macOS 15.4以降はエンタイトルメント制限があり、通知とAppleScriptで足りる。MediaRemoteを使うのはYouTube Musicの検知だけ（§11）
-- 実数→文字列のロケール差（小数点カンマ）を吸収してパースする
+- Music への問い合わせは「通知発火時の位置補完」と「初期状態取得」の2箇所のみ。定期実行なし
+- NSAppleScript ではなく Apple Event（`get` とオブジェクト指定子）を直接送る。NSAppleScript は初回実行で AppleScript の実行環境をプロセスに読み込み（常駐メモリ約+11MB）、以後ディスクの状態が変わるたびに解放されない内部データ（CarbonCore の FileIDMap）を溜めるため
+- 値は型付きで返るので、実数の文字列化に伴うロケール差は起きない。`missing value`（停止中の位置など）は値なしとして扱う
+- Apple Musicの取得にはMediaRemote私的フレームワークを使わない。macOS 15.4以降はエンタイトルメント制限があり、通知とApple Eventで足りる。MediaRemoteを使うのはYouTube Musicの検知だけ（§11）
 
 ### 4.4 ITunesSearchClient（v1のMusicKit案を置き換え）
 
@@ -168,7 +169,7 @@ v1からの主な変更点:
 |---|---|
 | Activityタイプ | `type: 2`（Listening）。古いDiscordが無視してもPlaying表示になるだけで無害 |
 | デバウンス | 0.8秒。RPCレート制限対策 |
-| TCC権限 | `NSAppleEventsUsageDescription` を埋め込みInfo.plistで宣言。初回のAppleScript実行時にmacOSが許可を求める。App Store配布はしない前提（直接配布 / Homebrew Cask） |
+| TCC権限 | `NSAppleEventsUsageDescription` を埋め込みInfo.plistで宣言。初回のApple Event送信時にmacOSが許可を求める。App Store配布はしない前提（直接配布 / Homebrew Cask） |
 | ボタンの自己非表示 | RPCボタンは**自分のプロフィールでは見えない**（他人には見える）。仕様なのでREADMEに明記 |
 | `playlist` linkType | 除外。ローカルの再生プレイリストをCatalogプレイリストに対応付ける確実な方法がないため |
 | 一時停止時 | デフォルトでステータスをクリア。メニューから「表示継続（⏸付き・バーなし）」に切替可能 |

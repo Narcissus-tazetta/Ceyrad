@@ -52,6 +52,8 @@ final class ITunesSearchClient {
         let config = URLSessionConfiguration.ephemeral
         config.timeoutIntervalForRequest = 10
         config.timeoutIntervalForResource = 15
+        // 結果は自前の `cache` に持つ。URLCache は同じ応答の本体（1件約15KB）を重ねてメモリに抱え続けるだけなので使わない。
+        config.urlCache = nil
         self.session = session ?? URLSession(configuration: config)
         self.minRequestInterval = minRequestInterval
     }

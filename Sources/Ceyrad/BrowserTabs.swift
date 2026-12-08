@@ -10,8 +10,11 @@ struct BrowserTab: Equatable {
 /// ファイル（`FirefoxSession`）から読む。
 ///
 /// 呼ぶのは「新しい曲が来たとき」だけで、定期実行はしない。実行は専用のシリアルキューで行う
-/// （`MusicAppleScript` と同じ理由: NSAppleScript はスレッドセーフでなく、権限ダイアログ待ちで
-/// UI を固めないため）。
+/// （NSAppleScript はスレッドセーフでなく、権限ダイアログ待ちで UI を固めないため）。
+///
+/// Music（`MusicAppleEvents`）と違って NSAppleScript のままなのは、Apple Event のコードがブラウザの
+/// 辞書ごとに決まり、実機で確かめていないブラウザ（Arc など）があるため。用語で引く AppleScript なら
+/// 辞書の違いを吸収できる。そのぶん、初めてタブを読んだ時点で AppleScript の実行環境（約11MB）を読み込む。
 enum BrowserTabs {
     enum Failure: Error, Equatable {
         /// オートメーション権限がない(-1743)。

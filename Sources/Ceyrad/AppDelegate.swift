@@ -158,7 +158,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let delay = 2.0 * pow(2.0, Double(attempt))
         DispatchQueue.main.asyncAfter(deadline: .now() + delay) { [weak self] in
             guard let self, self.appleMusic.running, self.appleMusic.track == nil else { return }
-            MusicAppleScript.currentState { [weak self] result in
+            MusicAppleEvents.currentState { [weak self] result in
                 guard let self, self.appleMusic.running, self.appleMusic.track == nil else { return }
                 if let (state, info) = result {
                     self.handlePlayerUpdate(.appleMusic, state: state, info: info)
@@ -230,12 +230,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         // 表示していない状態のままなら送るものはない
     }
 
-    /// Apple Musicの通知には再生位置が含まれないため、通知発火時のみAppleScriptで補完
+    /// Apple Musicの通知には再生位置が含まれないため、通知発火時のみApple Eventで補完
     /// （ポーリングなし）。一時停止時も「どこで止めたか」の表示に使うため取得する。
     /// 位置なしで先にpushしても、補完がデバウンス窓(0.8s)内に返れば送信は1回にまとまる。
     private func backfillPositionIfNeeded(_ info: TrackInfo) {
         guard info.positionSec == nil else { return }
-        MusicAppleScript.playerPosition { [weak self] position in
+        MusicAppleEvents.playerPosition { [weak self] position in
             guard let self, let position,
                 var current = self.appleMusic.track, current.identity == info.identity
             else { return }
@@ -322,7 +322,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         MenuModel.Input(
             status: StatusLinesBuilder.Input(
                 music: appleMusic,
-                musicNotAuthorized: MusicAppleScript.notAuthorized,
+                musicNotAuthorized: MusicAppleEvents.notAuthorized,
                 youtube: youtube,
                 youtubeEnabled: settings.youtubeMusicEnabled,
                 youtubeUnavailable: youtubeUnavailable,

@@ -164,7 +164,7 @@ The Application IDs used to connect to Discord are hardcoded in [Sources/Ceyrad/
 swift test
 ```
 
-`Tests/CeyradTests` covers pure logic such as ActivityBuilder payload generation, iTunes search matching, and AppleScript output parsing.
+`Tests/CeyradTests` covers pure logic such as ActivityBuilder payload generation, iTunes search matching, and Apple Event reply decoding.
 
 ### Lint
 

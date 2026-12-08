@@ -61,7 +61,7 @@ enum ActivityBuilder {
         }
         activity["status_display_type"] = badgeLabel.rawValue
 
-        // プログレスバーは再生中のみ。positionは通知発火時にAppleScriptで補完済みだが、
+        // プログレスバーは再生中のみ。positionは通知発火時にApple Eventで補完済みだが、
         // ボタン設定変更などposition取得後に発生した再送では値が古くなっているため、
         // 取得時刻からの経過分を足して現在位置を推定する（そうしないと進捗バーが巻き戻る）。
         if playerState == .playing,

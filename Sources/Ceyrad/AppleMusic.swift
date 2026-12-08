@@ -8,7 +8,7 @@ enum AppleMusic {
     static let displayName = "Apple Music"
 
     /// `com.apple.Music.playerInfo` のuserInfoパース。
-    /// 通知には再生位置が含まれないため、位置はAppleScriptで補完する（AppDelegate側）。
+    /// 通知には再生位置が含まれないため、位置はApple Eventで補完する（AppDelegate側）。
     static func parse(_ info: [AnyHashable: Any]) -> (PlayerState, TrackInfo?) {
         let state: PlayerState
         switch (info["Player State"] as? String ?? "").lowercased() {

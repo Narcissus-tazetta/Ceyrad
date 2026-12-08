@@ -162,7 +162,7 @@ Discordに接続するためのApplication IDはこのアプリ専用のもの�
 swift test
 ```
 
-ActivityBuilderのペイロード生成、iTunes検索のマッチング、AppleScript出力のパースなど、純粋なロジックを`Tests/CeyradTests`でカバーしている。
+ActivityBuilderのペイロード生成、iTunes検索のマッチング、Apple Eventの返信の読み取りなど、純粋なロジックを`Tests/CeyradTests`でカバーしている。
 
 ### Lint
 
